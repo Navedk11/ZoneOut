@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZoneOut - Social Events</title>
+    <style>
+        /* GLOBAL STYLES */
+        :root {
+            --purple: #9b5cff;
+            --dark: #0b0415;
+            --glass: rgba(255, 255, 255, 0.08);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: radial-gradient(circle at top, #2b124c, var(--dark));
+            color: #eee;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .page {
+            display: none;
+            max-width: 500px;
+            margin: 0 auto;
+            background: linear-gradient(145deg, #1a0f2e, #12081f);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(164, 92, 255, 0.4);
+            border: 1px solid rgba(155, 92, 255, 0.2);
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        h2 {
+            text-align: center;
+            color: var(--purple);
+            margin-bottom: 25px;
+            font-size: 28px;
+        }
+        
+        h3 {
+            color: #d8b9ff;
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-top: 20px;
+            color: #b8a3d9;
+            font-weight: 600;
+        }
+        
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-top: 8px;
+            border-radius: 12px;
+            border: 1px solid rgba(155, 92, 255, 0.3);
+            background: rgba(26, 15, 51, 0.8);
+            color: #eee;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: var(--purple);
+            box-shadow: 0 0 15px rgba(155, 92, 255, 0.3);
+        }
+        
+        button {
+            width: 100%;
+            padding: 16px;
+            margin-top: 25px;
+            background: linear-gradient(135deg, #7b2cff, #b84cff);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(184, 76, 255, 0.6);
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 30px rgba(184, 76, 255, 0.8);
+        }
+        
+        .secondary-btn {
+            background: transparent;
+            border: 2px solid var(--purple);
+            box-shadow: none;
+            margin-top: 15px;
+        }
+        
+        .secondary-btn:hover {
+            background: rgba(155, 92, 255, 0.1);
+        }
+        
+        .message {
+            text-align: center;
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            display: none;
+        }
+        
+        .error {
+            background: rgba(255, 77, 77, 0.1);
+            color: #ff6b6b;
+            border: 1px solid #ff6b6b;
+            display: block;
+        }
+        
+        .success {
+            background: rgba(46, 204, 113, 0.1);
+            color: #2ecc71;
+            border: 1px solid #2ecc71;
+            display: block;
+        }
+        
+        /* INTERESTS PAGE */
+        .interest-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .interest {
+            padding: 12px 20px;
+            border-radius: 25px;
+            background: #1b0f33;
+            border: 1px solid #b84cff;
+            color: #d8b9ff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+        
+        .interest:hover {
+            background: rgba(184, 76, 255, 0.2);
+            transform: scale(1.05);
+        }
+        
+        .interest.active {
+            background: linear-gradient(135deg, #7b2cff, #b84cff);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(184, 76, 255, 0.9);
+        }
+        
+        /* EVENTS PAGE */
+        .welcome {
+            text-align: center;
+            color: #b8a3d9;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: rgba(155, 92, 255, 0.1);
+            border-radius: 10px;
+        }
+        
+        .events-grid {
+            display: grid;
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .event-card {
+            background: rgba(26, 15, 46, 0.8);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(155, 92, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .event-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(155, 92, 255, 0.3);
+        }
+        
+        .event-image {
+            height: 180px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+        
+        .event-category {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(155, 92, 255, 0.25);
+            border: 1px solid var(--purple);
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            backdrop-filter: blur(5px);
+        }
+        
+        .event-content {
+            padding: 20px;
+        }
+        
+        .event-title {
+            color: white;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .event-details {
+            color: #b8a3d9;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+        
+        .event-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .enroll-btn {
+            background: linear-gradient(135deg, #9b5cff, #5f2cff);
+            color: white;
+        }
+        
+        .enroll-btn:hover {
+            background: linear-gradient(135deg, #8b4cff, #4f1cff);
+        }
+        
+        .enroll-btn.enrolled {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            cursor: default;
+        }
+        
+        .like-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #bbb;
+            width: 45px;
+        }
+        
+        .like-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .like-btn.liked {
+            color: #ff4dd2;
+        }
+        
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: rgba(26, 15, 46, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            border: 1px solid rgba(155, 92, 255, 0.4);
+            box-shadow: 0 0 40px rgba(155, 92, 255, 0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--purple);
+            font-size: 28px;
+            cursor: pointer;
+            width: auto;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .close-btn:hover {
+            color: white;
+        }
+        
+        .modal-title {
+            color: var(--purple);
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+        
+        .modal-info {
+            color: #d8b9ff;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+        
+        /* LOGOUT BUTTON */
+        .logout-btn {
+            background: transparent;
+            border: 2px solid #ff4757;
+            color: #ff4757;
+            margin-top: 30px;
+            box-shadow: none;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255, 71, 87, 0.1);
+        }
+        
+        /* BACK BUTTON */
+        .back-btn {
+            background: transparent;
+            border: 2px solid #b8a3d9;
+            color: #b8a3d9;
+            margin-top: 15px;
+            box-shadow: none;
+        }
+        
+        .back-btn:hover {
+            background: rgba(184, 163, 217, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN PAGE -->
+    <div id="loginPage" class="page active">
+        <h2>ZoneOut</h2>
+        <div id="loginForm">
+            <h3>Welcome Back!</h3>
+            <label>Email</label>
+            <input type="email" id="loginEmail" placeholder="your@email.com">
+            
+            <label>Password</label>
+            <input type="password" id="loginPassword" placeholder="••••••••">
+            
+            <button onclick="login()">Login</button>
+            <button class="secondary-btn" onclick="showPage('signupPage')">Create New Account</button>
+            
+            <div id="loginMessage" class="message"></div>
+        </div>
+    </div>
+
+    <!-- SIGNUP PAGE -->
+    <div id="signupPage" class="page">
+        <h2>Create Account</h2>
+        <label>Full Name</label>
+        <input type="text" id="signupName" placeholder="John Doe">
+        
+        <label>Email</label>
+        <input type="email" id="signupEmail" placeholder="your@email.com">
+        
+        <label>Password (min. 6 characters)</label>
+        <input type="password" id="signupPassword" placeholder="••••••••">
+        
+        <label>Confirm Password</label>
+        <input type="password" id="signupConfirmPassword" placeholder="••••••••">
+        
+        <button onclick="signup()">Create Account</button>
+        <button class="back-btn" onclick="showPage('loginPage')">Back to Login</button>
+        
+        <div id="signupMessage" class="message"></div>
+    </div>
+
+    <!-- INTERESTS PAGE -->
+    <div id="interestPage" class="page">
+        <h2>Choose Your Interests</h2>
+        
+        <label>Nickname</label>
+        <input type="text" id="nickname" placeholder="e.g., PartyExplorer">
+        
+        <label>Select your interests:</label>
+        <div class="interest-box">
+            <div class="interest" onclick="toggleInterest(this)">🎵 Music</div>
+            <div class="interest" onclick="toggleInterest(this)">⚽ Sports</div>
+            <div class="interest" onclick="toggleInterest(this)">💻 Technology</div>
+            <div class="interest" onclick="toggleInterest(this)">🎨 Art</div>
+            <div class="interest" onclick="toggleInterest(this)">✈️ Travel</div>
+            <div class="interest" onclick="toggleInterest(this)">🍔 Food</div>
+            <div class="interest" onclick="toggleInterest(this)">💪 Fitness</div>
+            <div class="interest" onclick="toggleInterest(this)">🎮 Gaming</div>
+            <div class="interest" onclick="toggleInterest(this)">🎬 Movies</div>
+            <div class="interest" onclick="toggleInterest(this)">📚 Books</div>
+        </div>
+        
+        <button onclick="saveInterests()">Continue to Events</button>
+        <button class="back-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <!-- EVENTS PAGE -->
+    <div id="eventPage" class="page">
+        <h2>ZoneOut Events</h2>
+        <div class="welcome" id="welcomeText"></div>
+        
+        <div class="events-grid" id="eventsContainer"></div>
+        
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <!-- EVENT MODAL -->
+    <div id="eventModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle"></h3>
+                <button class="close-btn" onclick="closeModal()">✕</button>
+            </div>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // DATABASE SIMULATION (LocalStorage Backend)
+        // ============================================
+        
+        // Initialize database
+        function initDatabase() {
+            if (!localStorage.getItem('zoneout_users')) {
+                localStorage.setItem('zoneout_users', JSON.stringify([]));
+            }
+            if (!localStorage.getItem('zoneout_events')) {
+                localStorage.setItem('zoneout_events', JSON.stringify(getDefaultEvents()));
+            }
+        }
+        
+        // Default events data
+        function getDefaultEvents() {
+            return [
+                {
+                    id: 1,
+                    title: "Live Music Night",
+                    category: "Music",
+                    description: "Experience an amazing night of live music featuring the best local bands. Free entry for first 50 guests!",
+                    venue: "City Cafe Downtown",
+                    time: "7:00 PM",
+                    date: "Tomorrow",
+                    organizer: "ZoneOut Music Collective",
+                    image: "music",
+                    maxParticipants: 100,
+                    currentParticipants: 47,
+                    likes: 23
+                },
+                {
+                    id: 2,
+                    title: "Football Tournament",
+                    category: "Sports",
+                    description: "Weekly football match for all skill levels. Teams will be formed on spot. Bring your gear!",
+                    venue: "Central Sports Ground",
+                    time: "6:00 AM",
+                    date: "This Saturday",
+                    organizer: "Urban Sports Club",
+                    image: "sports",
+                    maxParticipants: 40,
+                    currentParticipants: 28,
+                    likes: 15
+                },
+                {
+                    id: 3,
+                    title: "Tech Talk: AI Future",
+                    category: "Technology",
+                    description: "Join industry experts discussing the future of Artificial Intelligence and its impact on our lives.",
+                    venue: "Tech Hub Conference Room",
+                    time: "11:00 AM",
+                    date: "Next Wednesday",
+                    organizer: "DevSphere Community",
+                    image: "tech",
+                    maxParticipants: 80,
+                    currentParticipants: 65,
+                    likes: 42
+                },
+                {
+                    id: 4,
+                    title: "Art Workshop",
+                    category: "Art",
+                    description: "Learn painting techniques from professional artists. All materials provided for beginners.",
+                    venue: "Creative Art Studio",
+                    time: "3:00 PM",
+                    date: "This Sunday",
+                    organizer: "Creative Minds Group",
+                    image: "art",
+                    maxParticipants: 25,
+                    currentParticipants: 22,
+                    likes: 18
+                },
+                {
+                    id: 5,
+                    title: "Food Festival",
+                    category: "Food",
+                    description: "Taste delicious dishes from around the world at our annual food festival. Over 20 food stalls!",
+                    venue: "Downtown Plaza",
+                    time: "12:00 PM - 8:00 PM",
+                    date: "Next Weekend",
+                    organizer: "Foodie Community",
+                    image: "food",
+                    maxParticipants: 200,
+                    currentParticipants: 134,
+                    likes: 67
+                },
+                {
+                    id: 6,
+                    title: "Morning Yoga Session",
+                    category: "Fitness",
+                    description: "Start your day with a rejuvenating yoga session in the park. All levels welcome.",
+                    venue: "Peace Park",
+                    time: "7:00 AM",
+                    date: "Every Tuesday & Thursday",
+                    organizer: "FitLife Studio",
+                    image: "fitness",
+                    maxParticipants: 50,
+                    currentParticipants: 31,
+                    likes: 29
+                }
+            ];
+        }
+        
+        // Image URLs for events
+        const eventImages = {
+            music: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=500&auto=format&fit=crop",
+            sports: "https://images.unsplash.com/photo-1508609349937-5ec4ae374ebf?w=500&auto=format&fit=crop",
+            tech: "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=500&auto=format&fit=crop",
+            art: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=500&auto=format&fit=crop",
+            food: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=500&auto=format&fit=crop",
+            fitness: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=500&auto=format&fit=crop"
+        };
+        
+        // ============================================
+        // USER MANAGEMENT
+        // ============================================
+        
+        let currentUser = null;
+        let selectedInterests = [];
+        
+        // Sign up new user
+        function signup() {
+            const name = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('signupConfirmPassword').value;
+            const messageEl = document.getElementById('signupMessage');
+            
+            // Validation
+            if (!name || !email || !password || !confirmPassword) {
+                showMessage(messageEl, 'Please fill all fields', 'error');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showMessage(messageEl, 'Password must be at least 6 characters', 'error');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showMessage(messageEl, 'Passwords do not match', 'error');
+                return;
+            }
+            
+            // Check if user exists
+            const users = JSON.parse(localStorage.getItem('zoneout_users'));
+            const existingUser = users.find(u => u.email === email);
+            
+            if (existingUser) {
+                showMessage(messageEl, 'Email already registered', 'error');
+                return;
+            }
+            
+            // Create new user
+            const newUser = {
+                id: Date.now(),
+                name,
+                email,
+                password, // Note: In real app, hash this password
+                interests: [],
+                enrolledEvents: [],
+                likedEvents: [],
+                createdAt: new Date().toISOString()
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('zoneout_users', JSON.stringify(users));
+            
+            // Auto login
+            currentUser = {
+                id: newUser.id,
+                name: newUser.name,
+                email: newUser.email,
+                interests: newUser.interests,
+                enrolledEvents: newUser.enrolledEvents,
+                likedEvents: newUser.likedEvents
+            };
+            
+            showMessage(messageEl, 'Account created successfully!', 'success');
+            
+            // Show interests page after 1.5 seconds
+            setTimeout(() => {
+                showPage('interestPage');
+                clearForm('signupForm');
+            }, 1500);
+        }
+        
+        // Login user
+        function login() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const messageEl = document.getElementById('loginMessage');
+            
+            if (!email || !password) {
+                showMessage(messageEl, 'Please fill all fields', 'error');
+                return;
+            }
+            
+            const users = JSON.parse(localStorage.getItem('zoneout_users'));
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (!user) {
+                showMessage(messageEl, 'Invalid email or password', 'error');
+                return;
+            }
+            
+            // Set current user
+            currentUser = {
+                id: user.id,
+                name: user.name,
+                email: user.email,
+                interests: user.interests || [],
+                enrolledEvents: user.enrolledEvents || [],
+                likedEvents: user.likedEvents || []
+            };
+            
+            // Check if user has selected interests
+            if (currentUser.interests.length > 0) {
+                selectedInterests = currentUser.interests;
+                showEventPage();
+            } else {
+                showPage('interestPage');
+            }
+            
+            clearForm('loginForm');
+        }
+        
+        // Save user interests
+        function saveInterests() {
+            const nickname = document.getElementById('nickname').value.trim();
+            
+            if (!nickname || selectedInterests.length === 0) {
+                alert('Please enter nickname and select at least one interest');
+                return;
+            }
+            
+            // Update user in database
+            const users = JSON.parse(localStorage.getItem('zoneout_users'));
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            
+            if (userIndex !== -1) {
+                users[userIndex].interests = selectedInterests;
+                users[userIndex].nickname = nickname;
+                localStorage.setItem('zoneout_users', JSON.stringify(users));
+                
+                // Update current user
+                currentUser.interests = selectedInterests;
+                currentUser.nickname = nickname;
+            }
+            
+            showEventPage();
+        }
+        
+        // Logout
+        function logout() {
+            currentUser = null;
+            selectedInterests = [];
+            clearForm('loginForm');
+            clearForm('signupForm');
+            clearForm('interestForm');
+            showPage('loginPage');
+        }
+        
+        // ============================================
+        // EVENT MANAGEMENT
+        // ============================================
+        
+        // Show events page
+        function showEventPage() {
+            document.getElementById('welcomeText').textContent = 
+                `Welcome, ${currentUser.nickname || currentUser.name}! Here are events matching your interests.`;
+            
+            // Filter events by user interests
+            const allEvents = JSON.parse(localStorage.getItem('zoneout_events'));
+            const filteredEvents = allEvents.filter(event => 
+                currentUser.interests.includes(event.category)
+            );
+            
+            displayEvents(filteredEvents);
+            showPage('eventPage');
+        }
+        
+        // Display events
+        function displayEvents(events) {
+            const container = document.getElementById('eventsContainer');
+            container.innerHTML = '';
+            
+            if (events.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #b8a3d9;">
+                        <h3>No events match your interests</h3>
+                        <p>Try selecting more interests!</p>
+                        <button onclick="showPage('interestPage')" style="margin-top: 20px;">Edit Interests</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            events.forEach(event => {
+                const isEnrolled = currentUser.enrolledEvents.includes(event.id);
+                const isLiked = currentUser.likedEvents.includes(event.id);
+                const spotsLeft = event.maxParticipants - event.currentParticipants;
+                
+                const eventCard = document.createElement('div');
+                eventCard.className = 'event-card';
+                eventCard.innerHTML = `
+                    <div class="event-image" style="background-image: url('${eventImages[event.image]}');">
+                        <div class="event-category">${event.category}</div>
+                    </div>
+                    <div class="event-content">
+                        <h3 class="event-title">${event.title}</h3>
+                        <div class="event-details">
+                            <p><strong>Organizer:</strong> ${event.organizer}</p>
+                            <p><strong>Venue:</strong> ${event.venue}</p>
+                            <p><strong>Time:</strong> ${event.time} • ${event.date}</p>
+                            <p><strong>Spots:</strong> ${spotsLeft} remaining</p>
+                        </div>
+                        <div class="event-actions">
+                            <button class="enroll-btn action-btn ${isEnrolled ? 'enrolled' : ''}" 
+                                    onclick="enrollInEvent(${event.id})" 
+                                    ${isEnrolled ? 'disabled' : ''}>
+                                ${isEnrolled ? '✓ Enrolled' : 'Enroll Now'}
+                            </button>
+                            <button class="like-btn action-btn ${isLiked ? 'liked' : ''}" 
+                                    onclick="toggleLike(${event.id})">
+                                ♥ ${event.likes}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                // Add click event for details
+                eventCard.querySelector('.event-title').onclick = () => showEventDetails(event);
+                
+                container.appendChild(eventCard);
+            });
+        }
+        
+        // Enroll in event
+        function enrollInEvent(eventId) {
+            // Update event
+            const events = JSON.parse(localStorage.getItem('zoneout_events'));
+            const eventIndex = events.findIndex(e => e.id === eventId);
+            
+            if (eventIndex !== -1) {
+                if (events[eventIndex].currentParticipants >= events[eventIndex].maxParticipants) {
+                    alert('This event is full!');
+                    return;
+                }
+                
+                events[eventIndex].currentParticipants += 1;
+                localStorage.setItem('zoneout_events', JSON.stringify(events));
+            }
+            
+            // Update user
+            const users = JSON.parse(localStorage.getItem('zoneout_users'));
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            
+            if (userIndex !== -1) {
+                if (!users[userIndex].enrolledEvents.includes(eventId)) {
+                    users[userIndex].enrolledEvents.push(eventId);
+                    localStorage.setItem('zoneout_users', JSON.stringify(users));
+                    currentUser.enrolledEvents.push(eventId);
+                }
+            }
+            
+            alert('Successfully enrolled in the event!');
+            showEventPage(); // Refresh events
+        }
+        
+        // Toggle like
+        function toggleLike(eventId) {
+            // Update event
+            const events = JSON.parse(localStorage.getItem('zoneout_events'));
+            const eventIndex = events.findIndex(e => e.id === eventId);
+            
+            if (eventIndex !== -1) {
+                const isLiked = currentUser.likedEvents.includes(eventId);
+                
+                if (isLiked) {
+                    events[eventIndex].likes -= 1;
+                } else {
+                    events[eventIndex].likes += 1;
+                }
+                
+                localStorage.setItem('zoneout_events', JSON.stringify(events));
+            }
+            
+            // Update user
+            const users = JSON.parse(localStorage.getItem('zoneout_users'));
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            
+            if (userIndex !== -1) {
+                const userLikes = users[userIndex].likedEvents;
+                const likeIndex = userLikes.indexOf(eventId);
+                
+                if (likeIndex === -1) {
+                    userLikes.push(eventId);
+                } else {
+                    userLikes.splice(likeIndex, 1);
+                }
+                
+                localStorage.setItem('zoneout_users', JSON.stringify(users));
+                
+                // Update current user
+                const currentUserIndex = currentUser.likedEvents.indexOf(eventId);
+                if (currentUserIndex === -1) {
+                    currentUser.likedEvents.push(eventId);
+                } else {
+                    currentUser.likedEvents.splice(currentUserIndex, 1);
+                }
+            }
+            
+            showEventPage(); // Refresh events
+        }
+        
+        // Show event details modal
+        function showEventDetails(event) {
+            document.getElementById('modalTitle').textContent = event.title;
+            
+            const modalContent = `
+                <p class="modal-info"><strong>Category:</strong> ${event.category}</p>
+                <p class="modal-info"><strong>Organizer:</strong> ${event.organizer}</p>
+                <p class="modal-info"><strong>Venue:</strong> ${event.venue}</p>
+                <p class="modal-info"><strong>Date & Time:</strong> ${event.date} at ${event.time}</p>
+                <p class="modal-info"><strong>Description:</strong> ${event.description}</p>
+                <p class="modal-info"><strong>Participants:</strong> ${event.currentParticipants}/${event.maxParticipants} enrolled</p>
+                <p class="modal-info"><strong>Likes:</strong> ${event.likes}</p>
+                
+                <div style="margin-top: 25px; display: flex; gap: 10px;">
+                    <button class="action-btn enroll-btn" 
+                            onclick="enrollInEvent(${event.id}); closeModal();"
+                            ${currentUser.enrolledEvents.includes(event.id) ? 'disabled' : ''}>
+                        ${currentUser.enrolledEvents.includes(event.id) ? '✓ Already Enrolled' : 'Enroll Now'}
+                    </button>
+                    <button class="action-btn like-btn ${currentUser.likedEvents.includes(event.id) ? 'liked' : ''}" 
+                            onclick="toggleLike(${event.id}); closeModal();">
+                        ${currentUser.likedEvents.includes(event.id) ? '♥ Liked' : '♥ Like'}
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('modalContent').innerHTML = modalContent;
+            document.getElementById('eventModal').style.display = 'flex';
+        }
+        
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+        
+        // Show message
+        function showMessage(element, text, type) {
+            element.textContent = text;
+            element.className = `message ${type}`;
+        }
+        
+        // Clear form
+        function clearForm(formId) {
+            if (formId === 'loginForm') {
+                document.getElementById('loginEmail').value = '';
+                document.getElementById('loginPassword').value = '';
+                document.getElementById('loginMessage').className = 'message';
+            } else if (formId === 'signupForm') {
+                document.getElementById('signupName').value = '';
+                document.getElementById('signupEmail').value = '';
+                document.getElementById('signupPassword').value = '';
+                document.getElementById('signupConfirmPassword').value = '';
+                document.getElementById('signupMessage').className = 'message';
+            } else if (formId === 'interestForm') {
+                document.getElementById('nickname').value = '';
+                selectedInterests = [];
+                document.querySelectorAll('.interest').forEach(el => {
+                    el.classList.remove('active');
+                });
+            }
+        }
+        
+        // Show page
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+        }
+        
+        // Toggle interest selection
+        function toggleInterest(element) {
+            const interest = element.textContent.replace(/[^a-zA-Z\s]/g, '').trim();
+            
+            element.classList.toggle('active');
+            
+            if (selectedInterests.includes(interest)) {
+                selectedInterests = selectedInterests.filter(i => i !== interest);
+            } else {
+                selectedInterests.push(interest);
+            }
+        }
+        
+        // Close modal
+        function closeModal() {
+            document.getElementById('eventModal').style.display = 'none';
+        }
+        
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        
+        // Initialize on page load
+        window.onload = function() {
+            initDatabase();
+            
+            // Check if user is already logged in (for demo purposes)
+            const users = JSON.parse(localStorage.getItem('zoneout_users'));
+            if (users.length > 0) {
+                // Auto-login first user for demo
+                const demoUser = users[0];
+                currentUser = {
+                    id: demoUser.id,
+                    name: demoUser.name,
+                    email: demoUser.email,
+                    interests: demoUser.interests || [],
+                    enrolledEvents: demoUser.enrolledEvents || [],
+                    likedEvents: demoUser.likedEvents || []
+                };
+                
+                if (currentUser.interests.length > 0) {
+                    selectedInterests = currentUser.interests;
+                    showEventPage();
+                }
+            }
+        };
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('eventModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        };
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
